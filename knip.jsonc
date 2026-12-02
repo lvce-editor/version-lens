@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["e2e.config.js", "e2e/mock-extension.js", "e2e/src/*.js", "test/*.test.js"],
+  "project": ["*.js", "src/**/*.js", "scripts/**/*.js", "e2e/**/*.js", "test/**/*.js"],
+  "ignoreDependencies": [
+    // The test runner starts the server from the e2e script's --server-path argument.
+    "@lvce-editor/server",
+  ],
+}
