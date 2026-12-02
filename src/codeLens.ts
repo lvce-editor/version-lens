@@ -1,8 +1,19 @@
 import { gt, minVersion, prerelease, satisfies, valid, validRange } from 'semver'
-import { getDependencies } from './dependencies.js'
-import { getLatestVersion } from './npmRegistry.js'
+import { getDependencies, type Dependency } from './dependencies.ts'
+import { getLatestVersion } from './npmRegistry.ts'
 
-const getReplacement = (dependency, version) => {
+interface Document {
+  readonly uri: string
+  readonly text: string
+}
+
+interface CodeLens {
+  readonly rowIndex: number
+  readonly label: string
+  readonly action?: string
+}
+
+const getReplacement = (dependency: Dependency, version: unknown) => {
   const { alias, range, registryName } = dependency
   if (
     typeof version !== 'string' ||
@@ -22,7 +33,7 @@ const getReplacement = (dependency, version) => {
   return alias ? `npm:${registryName}@${updatedRange}` : updatedRange
 }
 
-export const provideCodeLenses = async ({ uri, text }) => {
+export const provideCodeLenses = async ({ uri, text }: Document): Promise<CodeLens[]> => {
   let newline = text.indexOf('\n')
   let rowIndex = 0
   const dependencies = getDependencies(uri, text).map((dependency) => {
@@ -32,7 +43,7 @@ export const provideCodeLenses = async ({ uri, text }) => {
     }
     return { ...dependency, rowIndex }
   })
-  const lenses = []
+  const lenses: CodeLens[] = []
   let nextDependency = 0
   const getLenses = async () => {
     while (nextDependency < dependencies.length) {
@@ -58,8 +69,8 @@ export const provideCodeLenses = async ({ uri, text }) => {
   return lenses.filter(Boolean)
 }
 
-export const resolveCodeLens = ({ uri, text }, action) => {
-  const [offset, name, expected, version] = JSON.parse(action)
+export const resolveCodeLens = ({ uri, text }: Document, action: string) => {
+  const [offset, name, expected, version]: unknown[] = JSON.parse(action)
   const dependency = getDependencies(uri, text).find(({ key }) => key.offset === offset && key.value === name)
   if (!dependency || dependency.value.value !== expected) {
     return undefined
