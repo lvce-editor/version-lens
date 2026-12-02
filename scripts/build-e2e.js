@@ -1,0 +1,19 @@
+import { build } from 'esbuild'
+import { readFile, writeFile } from 'node:fs/promises'
+
+const directory = '.tmp/test-extension'
+const manifest = JSON.parse(await readFile('extension.json', 'utf8'))
+// The test server loads only the fixture extension, so supply the JSON file association.
+manifest.languages = [{ id: 'json', extensions: ['.json'] }]
+
+await build({
+  bundle: true,
+  entryPoints: ['e2e/mock-extension.js'],
+  external: ['electron', 'node:*'],
+  format: 'esm',
+  outfile: `${directory}/${manifest.browser}`,
+  platform: 'browser',
+})
+await writeFile(`${directory}/extension.json`, JSON.stringify(manifest))
+
+await writeFile(`${directory}/dist/policy-probe.txt`, 'reachable')
