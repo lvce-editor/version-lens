@@ -23,12 +23,13 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-node-modules-${{ hashFiles('.nvmrc', '.npmrc', 'package.json', 'package-lock.json', 'packages/*/package.json', '.github/workflows/pr.yml') }}
       - run: npm ci
         if: steps.node-modules-cache.outputs.cache-hit != 'true'
-      - run: npm run type-check
       - run: npm test
+      - run: npm run type-check
       - run: npm run lint
       - run: npm run package
         if: runner.os == 'Linux'
-      - run: npm exec --workspace=packages/e2e -- playwright install chromium
+      - run: npm run install:chromium
+        working-directory: packages/e2e
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
       - run: npm run e2e

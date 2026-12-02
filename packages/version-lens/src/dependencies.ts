@@ -3,10 +3,13 @@ import { validRange } from 'semver'
 
 type StringNode = Node & { readonly type: 'string'; readonly value: string }
 
-export interface Dependency {
-  readonly registryName: string
-  readonly range: string
+interface RegistryDependency {
   readonly alias: boolean
+  readonly range: string
+  readonly registryName: string
+}
+
+export interface Dependency extends RegistryDependency {
   readonly key: StringNode
   readonly value: StringNode
 }
@@ -19,7 +22,7 @@ const sections = new Set(['dependencies', 'devDependencies', 'optionalDependenci
 const packageName = /^(?:@[a-z\d][a-z\d._-]*\/)?[a-z\d][a-z\d._-]*$/i
 const tag = /^[a-z][a-z\d._-]*$/i
 
-const registryDependency = (name: string, specifier: string) => {
+const registryDependency = (name: string, specifier: string): RegistryDependency | undefined => {
   if (!packageName.test(name)) {
     return undefined
   }
@@ -29,12 +32,12 @@ const registryDependency = (name: string, specifier: string) => {
     const registryName = separator === -1 ? target : target.slice(0, separator)
     const range = separator === -1 ? '*' : target.slice(separator + 1)
     if (packageName.test(registryName) && (validRange(range) || tag.test(range))) {
-      return { registryName, range, alias: true }
+      return { alias: true, range, registryName }
     }
     return undefined
   }
   if (validRange(specifier) || tag.test(specifier)) {
-    return { registryName: name, range: specifier, alias: false }
+    return { alias: false, range: specifier, registryName: name }
   }
   return undefined
 }
@@ -48,26 +51,28 @@ export const getDependencies = (uri: string, text: string): Dependency[] => {
     return []
   }
   const dependencies: Dependency[] = []
-  for (const section of root.children ?? []) {
+  const sectionsInFile = root.children ?? []
+  for (const section of sectionsInFile) {
     const [sectionName, sectionValue] = section.children ?? []
     if (!isStringNode(sectionName) || !sections.has(sectionName.value) || sectionValue?.type !== 'object') {
       continue
     }
-    for (const dependency of sectionValue.children ?? []) {
+    const dependenciesInSection = sectionValue.children ?? []
+    for (const dependency of dependenciesInSection) {
       const [key, value] = dependency.children ?? []
-      if (!isStringNode(key) || !isStringNode(value)) {
-        continue
-      }
-      const registry = registryDependency(key.value, value.value)
-      if (registry) {
-        dependencies.push({ ...registry, key, value })
+      if (isStringNode(key) && isStringNode(value)) {
+        const registry = registryDependency(key.value, value.value)
+        if (registry) {
+          dependencies.push({ ...registry, key, value })
+        }
       }
     }
   }
   return dependencies
 }
 
-const containsOffset = (node: Node, offset: number) => offset >= node.offset && offset < node.offset + node.length
+const containsOffset = (node: Node, offset: number): boolean =>
+  offset >= node.offset && offset < node.offset + node.length
 
-export const getDependencyAtOffset = (uri: string, text: string, offset: number) =>
+export const getDependencyAtOffset = (uri: string, text: string, offset: number): Dependency | undefined =>
   getDependencies(uri, text).find(({ key, value }) => containsOffset(key, offset) || containsOffset(value, offset))

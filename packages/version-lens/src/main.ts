@@ -9,5 +9,5 @@ registerHoverProvider({
   provideHover,
 })
 
-registerCommand({ id: 'versionLens.provideCodeLenses', execute: provideCodeLenses })
-registerCommand({ id: 'versionLens.resolveCodeLens', execute: resolveCodeLens })
+registerCommand({ execute: provideCodeLenses, id: 'versionLens.provideCodeLenses' })
+registerCommand({ execute: resolveCodeLens, id: 'versionLens.resolveCodeLens' })

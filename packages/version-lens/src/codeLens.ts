@@ -3,17 +3,17 @@ import { getDependencies, type Dependency } from './dependencies.ts'
 import { getLatestVersion } from './npmRegistry.ts'
 
 interface Document {
-  readonly uri: string
   readonly text: string
+  readonly uri: string
 }
 
 interface CodeLens {
-  readonly rowIndex: number
-  readonly label: string
   readonly action?: string
+  readonly label: string
+  readonly rowIndex: number
 }
 
-const getReplacement = (dependency: Dependency, version: unknown) => {
+const getReplacement = (dependency: Dependency, version: unknown): string | undefined => {
   const { alias, range, registryName } = dependency
   if (
     typeof version !== 'string' ||
@@ -33,7 +33,7 @@ const getReplacement = (dependency: Dependency, version: unknown) => {
   return alias ? `npm:${registryName}@${updatedRange}` : updatedRange
 }
 
-export const provideCodeLenses = async ({ uri, text }: Document): Promise<CodeLens[]> => {
+export const provideCodeLenses = async ({ text, uri }: Document): Promise<CodeLens[]> => {
   let newline = text.indexOf('\n')
   let rowIndex = 0
   const dependencies = getDependencies(uri, text).map((dependency) => {
@@ -45,7 +45,7 @@ export const provideCodeLenses = async ({ uri, text }: Document): Promise<CodeLe
   })
   const lenses: CodeLens[] = []
   let nextDependency = 0
-  const getLenses = async () => {
+  const getLenses = async (): Promise<void> => {
     while (nextDependency < dependencies.length) {
       const index = nextDependency++
       const dependency = dependencies[index]
@@ -55,10 +55,10 @@ export const provideCodeLenses = async ({ uri, text }: Document): Promise<CodeLe
       }
       const replacement = getReplacement(dependency, latest.version)
       lenses[index] = {
-        rowIndex: dependency.rowIndex,
         label: replacement
           ? `Update ${dependency.key.value} to ${latest.version}`
           : `${dependency.key.value}: latest ${latest.version}`,
+        rowIndex: dependency.rowIndex,
         ...(replacement && {
           action: JSON.stringify([dependency.key.offset, dependency.key.value, dependency.value.value, latest.version]),
         }),
@@ -69,7 +69,13 @@ export const provideCodeLenses = async ({ uri, text }: Document): Promise<CodeLe
   return lenses.filter(Boolean)
 }
 
-export const resolveCodeLens = ({ uri, text }: Document, action: string) => {
+interface TextEdit {
+  readonly deleted: number
+  readonly inserted: string
+  readonly offset: number
+}
+
+export const resolveCodeLens = ({ text, uri }: Document, action: string): TextEdit | undefined => {
   const [offset, name, expected, version]: unknown[] = JSON.parse(action)
   const dependency = getDependencies(uri, text).find(({ key }) => key.offset === offset && key.value === name)
   if (!dependency || dependency.value.value !== expected) {
@@ -77,6 +83,6 @@ export const resolveCodeLens = ({ uri, text }: Document, action: string) => {
   }
   const replacement = getReplacement(dependency, version)
   if (replacement) {
-    return { offset: dependency.value.offset, deleted: dependency.value.length, inserted: JSON.stringify(replacement) }
+    return { deleted: dependency.value.length, inserted: JSON.stringify(replacement), offset: dependency.value.offset }
   }
 }
