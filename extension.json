@@ -1,0 +1,27 @@
+{
+  "id": "builtin.version-lens",
+  "name": "Version Lens",
+  "description": "Shows npm version information for dependencies in package.json.",
+  "repository": "https://github.com/lvce-editor/version-lens",
+  "browser": "dist/main.js",
+  "isolated": true,
+  "contentSecurityPolicy": ["default-src 'none'", "connect-src https://registry.npmjs.org", "script-src 'self'"],
+  "activation": ["onHover:json", "onCodeLens:json"],
+  "hoverProviders": [
+    {
+      "id": "versionLens.npmHover",
+      "languageId": "json",
+      "fileNames": ["package.json"]
+    }
+  ],
+  "codeLensProviders": [
+    {
+      "id": "versionLens.npmVersions",
+      "languageId": "json",
+      "fileNames": ["package.json"],
+      "provideCommand": "versionLens.provideCodeLenses",
+      "resolveCommand": "versionLens.resolveCodeLens"
+    }
+  ],
+  "restrictWorkerNetwork": true
+}
