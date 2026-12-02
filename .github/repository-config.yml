@@ -1,8 +1,10 @@
 version: 1
 requiredStatusChecks:
   - pr (ubuntu-24.04)
+  - pr (ubuntu-24.04-arm)
   - pr (macos-15)
   - pr (windows-2025)
+  - pr (windows-11-arm)
 settings:
   description: npm dependency version information for Lvce Editor
   has_wiki: false
