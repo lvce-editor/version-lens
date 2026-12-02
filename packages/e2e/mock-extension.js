@@ -30,4 +30,4 @@ globalThis.fetch = async (input, options) => {
   return response ? Response.json(response) : new Response(null, { status: 404 })
 }
 
-await import('../src/main.js')
+await import('../version-lens/src/main.ts')

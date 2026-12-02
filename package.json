@@ -1,33 +1,24 @@
 {
-  "name": "builtin.version-lens",
+  "name": "@lvce-editor/version-lens-monorepo",
   "version": "0.0.0-dev",
-  "description": "npm dependency version information for Lvce Editor",
   "private": true,
   "type": "module",
   "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "build": "esbuild src/main.js --bundle --platform=browser --format=esm --external:electron --external:node:* --outfile=dist/main.js",
-    "e2e": "node scripts/build-e2e.js && test-with-playwright --only-extension=.tmp/test-extension --test-path=e2e --server-path=node_modules/@lvce-editor/server/src/server.js --headless",
-    "test": "node --test test/*.test.js",
+    "build": "npm run build --workspace=packages/build",
+    "e2e": "npm run e2e --workspace=packages/e2e",
+    "test": "npm test --workspaces --if-present",
     "lint": "eslint . && prettier --check . && knip",
-    "package": "npm run build && node scripts/package-extension.js"
-  },
-  "dependencies": {
-    "@lvce-editor/api": "9.55.0",
-    "jsonc-parser": "^3.3.1",
-    "semver": "^7.7.4"
+    "package": "npm run package --workspace=packages/build",
+    "type-check": "npm run type-check --workspace=packages/version-lens"
   },
   "devDependencies": {
-    "@lvce-editor/editor-worker": "19.80.0",
     "@lvce-editor/eslint-config": "^18.16.0",
-    "@lvce-editor/extension-management-worker": "4.99.0",
-    "@lvce-editor/package-extension": "^3.7.0",
-    "@lvce-editor/server": "0.128.9",
-    "@lvce-editor/test-with-playwright": "22.47.0",
-    "esbuild": "^0.28.2",
     "eslint": "10.14.0",
     "knip": "^6.44.1",
-    "playwright": "1.64.1",
     "prettier": "^3.9.6"
   },
   "prettier": {

@@ -8,6 +8,7 @@ export default defineConfig([
   {
     rules: {
       '@cspell/spellchecker': 'off',
+      '@typescript-eslint/prefer-readonly-parameter-types': 'off',
     },
   },
 ])
