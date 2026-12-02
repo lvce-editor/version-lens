@@ -1,7 +1,8 @@
-import { getDependencyAtOffset } from './dependencies.js'
-import { getLatestVersion } from './npmRegistry.js'
+import type { HoverProvider } from '@lvce-editor/api'
+import { getDependencyAtOffset } from './dependencies.ts'
+import { getLatestVersion } from './npmRegistry.ts'
 
-export const provideHover = async ({ uri, text }, offset) => {
+export const provideHover: HoverProvider['provideHover'] = async ({ uri, text }, offset) => {
   const dependency = getDependencyAtOffset(uri, text, offset)
   if (!dependency) {
     return undefined

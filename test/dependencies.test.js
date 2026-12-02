@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { getDependencies, getDependencyAtOffset } from '../src/dependencies.js'
+import { getDependencies, getDependencyAtOffset } from '../src/dependencies.ts'
 
 const uri = 'file:///project/package.json'
 const text = `{
@@ -39,7 +39,7 @@ test('ignores other files, non-registry entries and unrelated package properties
 })
 
 test('resolves an update only for the dependency and specifier the hint described', async (t) => {
-  const { provideCodeLenses, resolveCodeLens } = await import('../src/codeLens.js')
+  const { provideCodeLenses, resolveCodeLens } = await import('../src/codeLens.ts')
   t.mock.method(globalThis, 'fetch', async () => Response.json({ version: '4.1.0' }))
   const [lens] = await provideCodeLenses({ text, uri })
   assert.equal(lens.rowIndex, 3)
