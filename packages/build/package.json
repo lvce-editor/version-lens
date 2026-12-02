@@ -1,0 +1,15 @@
+{
+  "name": "@lvce-editor/version-lens-build",
+  "version": "0.0.0-dev",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild ../version-lens/src/main.js --bundle --platform=browser --format=esm --external:electron --external:node:* --outfile=../../dist/main.js",
+    "package": "npm run build && node package-extension.js"
+  },
+  "devDependencies": {
+    "@lvce-editor/package-extension": "^3.7.0",
+    "esbuild": "^0.28.2"
+  }
+}

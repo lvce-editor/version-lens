@@ -19,7 +19,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run lint
-      - run: npx playwright install chromium
+      - run: npm run package
+        if: runner.os == 'Linux'
+      - run: npm exec --workspace=packages/e2e -- playwright install chromium
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
       - run: npm run e2e

@@ -1,0 +1,16 @@
+{
+  "name": "builtin.version-lens",
+  "version": "0.0.0-dev",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "npm dependency version information for Lvce Editor",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@lvce-editor/api": "9.55.0",
+    "jsonc-parser": "^3.3.1",
+    "semver": "^7.7.4"
+  }
+}
