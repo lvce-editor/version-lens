@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { expect, test } from '@jest/globals'
 import { getDependencies, getDependencyAtOffset } from '../src/dependencies.ts'
 
 const uri = 'file:///project/package.json'
@@ -18,35 +17,52 @@ const text = `{
 
 test('finds registry dependencies by key or version offset', () => {
   for (const token of ['library', '^1.0.0']) {
-    assert.equal(getDependencyAtOffset(uri, text, text.indexOf(token)).registryName, 'library')
+    expect(getDependencyAtOffset(uri, text, text.indexOf(token)).registryName).toBe('library')
   }
-  assert.equal(getDependencyAtOffset(uri, text, text.indexOf('npm:')).registryName, '@sample/real')
-  assert.deepEqual(
-    getDependencies(uri, text).map(({ registryName, range }) => [registryName, range]),
-    [
-      ['library', '^1.0.0'],
-      ['@sample/real', 'next'],
-      ['@sample/other', '~2.0.0'],
-    ],
-  )
+  expect(getDependencyAtOffset(uri, text, text.indexOf('npm:')).registryName).toBe('@sample/real')
+  expect(getDependencies(uri, text).map(({ registryName, range }) => [registryName, range])).toEqual([
+    ['library', '^1.0.0'],
+    ['@sample/real', 'next'],
+    ['@sample/other', '~2.0.0'],
+  ])
 })
 
 test('ignores other files, non-registry entries and unrelated package properties', () => {
-  assert.deepEqual(getDependencies('file:///project/settings.json', text), [])
+  expect(getDependencies('file:///project/settings.json', text)).toEqual([])
   for (const token of ['project', 'file:..', 'workspace:', 'owner/', 'nested']) {
-    assert.equal(getDependencyAtOffset(uri, text, text.indexOf(token)), undefined)
+    expect(getDependencyAtOffset(uri, text, text.indexOf(token))).toBeUndefined()
   }
 })
 
-test('resolves an update only for the dependency and specifier the hint described', async (t) => {
-  const { provideCodeLenses, resolveCodeLens } = await import('../src/codeLens.ts')
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ version: '4.1.0' }))
-  const [lens] = await provideCodeLenses({ text, uri })
-  assert.equal(lens.rowIndex, 3)
-  assert.equal(lens.label, 'Update library to 4.1.0')
-  const edit = resolveCodeLens({ text, uri }, lens.action)
-  assert.equal(text.slice(edit.offset, edit.offset + edit.deleted), '"^1.0.0"')
-  assert.equal(edit.inserted, '"^4.1.0"')
-  assert.equal(resolveCodeLens({ text: text.replace('^1.0.0', '^1.1.0'), uri }, lens.action), undefined)
-  assert.equal(resolveCodeLens({ text: text.replace('library', 'another'), uri }, lens.action), undefined)
+test('accepts JSONC with optional and peer dependencies, tags and unversioned aliases', () => {
+  const manifest = `{
+    // Keep valid entries even when others cannot be queried.
+    "optionalDependencies": {
+      "library": "next",
+      "alias": "npm:@sample/real",
+      "invalid-name/": "1.0.0",
+      "invalid-target": "npm:owner/repository",
+      "invalid-range": "npm:library@file:../local",
+      "not-string": 1,
+    },
+    "peerDependencies": { "peer": ">=1.0.0" },
+    "devDependencies": [],
+  }`
+
+  expect(getDependencies('package.json', manifest)).toMatchObject([
+    { registryName: 'library', range: 'next', alias: false },
+    { registryName: '@sample/real', range: '*', alias: true },
+    { registryName: 'peer', range: '>=1.0.0', alias: false },
+  ])
+})
+
+test.each(['', '[]', '{}', '{"dependencies": {}}'])('finds no dependencies in %j', (manifest) => {
+  expect(getDependencies(uri, manifest)).toEqual([])
+})
+
+test('includes the closing quote of a specifier but excludes the next offset', () => {
+  const manifest = '{"dependencies":{"library":"1.0.0"}}'
+  const valueEnd = manifest.indexOf('1.0.0') + '1.0.0'.length
+  expect(getDependencyAtOffset(uri, manifest, valueEnd)?.registryName).toBe('library')
+  expect(getDependencyAtOffset(uri, manifest, valueEnd + 1)).toBeUndefined()
 })

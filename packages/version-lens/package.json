@@ -6,7 +6,7 @@
   "license": "MIT",
   "description": "npm dependency version information for Lvce Editor",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
     "type-check": "tsc"
   },
   "dependencies": {
@@ -15,7 +15,42 @@
     "semver": "^7.7.4"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
     "@types/semver": "^7.7.1",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
     "typescript": "^6.0.3"
+  },
+  "jest": {
+    "injectGlobals": false,
+    "extensionsToTreatAsEsm": [
+      ".ts"
+    ],
+    "transform": {
+      "^.+\\.ts$": [
+        "ts-jest",
+        {
+          "useESM": true,
+          "tsconfig": {
+            "isolatedModules": true
+          }
+        }
+      ]
+    },
+    "testMatch": [
+      "<rootDir>/test/**/*.test.js"
+    ],
+    "collectCoverage": true,
+    "collectCoverageFrom": [
+      "src/**/*.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 95,
+        "functions": 99,
+        "lines": 99,
+        "statements": 99
+      }
+    }
   }
 }
