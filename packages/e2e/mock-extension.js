@@ -18,7 +18,7 @@ globalThis.fetch = async (input, options) => {
         (event) => resolve(event.effectiveDirective === 'connect-src'),
         { once: true },
       )
-      setTimeout(() => resolve(false), 500)
+      setTimeout(resolve, 500, false)
     })
     await fetchFromBrowser(asset).catch(() => undefined)
     return Response.json({

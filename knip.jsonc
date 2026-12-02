@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "project": ["*.js"],
+    },
+    "packages/build": {
+      "project": ["*.js"],
+    },
+    "packages/e2e": {
+      "entry": ["e2e.config.js", "mock-extension.js", "src/*.js"],
+      "project": ["**/*.js"],
+    },
+    "packages/version-lens": {
+      "entry": ["test/*.test.js"],
+      "project": ["src/**/*.ts", "test/**/*.js"],
+    },
+  },
+}

@@ -5,7 +5,8 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "e2e": "node build-e2e.js && test-with-playwright --headless"
+    "e2e": "node build-e2e.js && test-with-playwright --headless",
+    "install:chromium": "playwright install chromium"
   },
   "devDependencies": {
     "@lvce-editor/editor-worker": "19.80.0",

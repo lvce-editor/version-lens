@@ -1,8 +1,8 @@
 import { valid } from 'semver'
 
 interface LatestVersion {
-  readonly version: string
   readonly description: string
+  readonly version: string
 }
 
 interface CacheEntry {
@@ -36,7 +36,7 @@ const requestLatestVersion = async (name: string): Promise<LatestVersion | undef
     }
     const description =
       'description' in data && typeof data.description === 'string' ? data.description.slice(0, 1000).trim() : ''
-    return { version, description }
+    return { description, version }
   } catch {
     return undefined
   }
@@ -48,13 +48,12 @@ export const getLatestVersion = (name: string): Promise<LatestVersion | undefine
     return cached.result
   }
   cache.delete(name)
-  const entry: CacheEntry = {
-    expiresAt: Infinity,
-    result: requestLatestVersion(name).then((result) => {
-      entry.expiresAt = Date.now() + (result ? successTtl : failureTtl)
-      return result
-    }),
+  const request = async (): Promise<LatestVersion | undefined> => {
+    const result = await requestLatestVersion(name)
+    entry.expiresAt = Date.now() + (result ? successTtl : failureTtl)
+    return result
   }
+  const entry: CacheEntry = { expiresAt: Infinity, result: request() }
   cache.set(name, entry)
   if (cache.size > cacheSize) {
     const oldest = cache.keys().next()
