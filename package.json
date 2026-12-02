@@ -12,7 +12,8 @@
     "e2e": "npm run e2e --workspace=packages/e2e",
     "test": "npm test --workspaces --if-present",
     "lint": "prettier --check .",
-    "package": "npm run package --workspace=packages/build"
+    "package": "npm run package --workspace=packages/build",
+    "type-check": "npm run type-check --workspace=packages/version-lens"
   },
   "devDependencies": {
     "prettier": "^3.9.6"

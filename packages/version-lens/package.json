@@ -6,11 +6,16 @@
   "license": "MIT",
   "description": "npm dependency version information for Lvce Editor",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "type-check": "tsc"
   },
   "dependencies": {
     "@lvce-editor/api": "9.55.0",
     "jsonc-parser": "^3.3.1",
     "semver": "^7.7.4"
+  },
+  "devDependencies": {
+    "@types/semver": "^7.7.1",
+    "typescript": "^6.0.3"
   }
 }

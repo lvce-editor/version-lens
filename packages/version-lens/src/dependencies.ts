@@ -1,12 +1,25 @@
-import { parseTree } from 'jsonc-parser'
+import { parseTree, type Node } from 'jsonc-parser'
 import { validRange } from 'semver'
+
+type StringNode = Node & { readonly type: 'string'; readonly value: string }
+
+export interface Dependency {
+  readonly registryName: string
+  readonly range: string
+  readonly alias: boolean
+  readonly key: StringNode
+  readonly value: StringNode
+}
+
+const isStringNode = (node: Node | undefined): node is StringNode =>
+  node?.type === 'string' && typeof node.value === 'string'
 
 const sections = new Set(['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'])
 // npm package names cannot contain URL delimiters. Keep the scope separator in the parsed name.
 const packageName = /^(?:@[a-z\d][a-z\d._-]*\/)?[a-z\d][a-z\d._-]*$/i
 const tag = /^[a-z][a-z\d._-]*$/i
 
-const registryDependency = (name, specifier) => {
+const registryDependency = (name: string, specifier: string) => {
   if (!packageName.test(name)) {
     return undefined
   }
@@ -26,7 +39,7 @@ const registryDependency = (name, specifier) => {
   return undefined
 }
 
-export const getDependencies = (uri, text) => {
+export const getDependencies = (uri: string, text: string): Dependency[] => {
   if (!/(?:^|\/)package\.json$/.test(uri)) {
     return []
   }
@@ -34,15 +47,15 @@ export const getDependencies = (uri, text) => {
   if (root?.type !== 'object') {
     return []
   }
-  const dependencies = []
+  const dependencies: Dependency[] = []
   for (const section of root.children ?? []) {
     const [sectionName, sectionValue] = section.children ?? []
-    if (!sections.has(sectionName?.value) || sectionValue?.type !== 'object') {
+    if (!isStringNode(sectionName) || !sections.has(sectionName.value) || sectionValue?.type !== 'object') {
       continue
     }
     for (const dependency of sectionValue.children ?? []) {
       const [key, value] = dependency.children ?? []
-      if (key?.type !== 'string' || value?.type !== 'string') {
+      if (!isStringNode(key) || !isStringNode(value)) {
         continue
       }
       const registry = registryDependency(key.value, value.value)
@@ -54,7 +67,7 @@ export const getDependencies = (uri, text) => {
   return dependencies
 }
 
-const containsOffset = (node, offset) => offset >= node.offset && offset < node.offset + node.length
+const containsOffset = (node: Node, offset: number) => offset >= node.offset && offset < node.offset + node.length
 
-export const getDependencyAtOffset = (uri, text, offset) =>
+export const getDependencyAtOffset = (uri: string, text: string, offset: number) =>
   getDependencies(uri, text).find(({ key, value }) => containsOffset(key, offset) || containsOffset(value, offset))
