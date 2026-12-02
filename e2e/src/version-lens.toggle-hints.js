@@ -1,7 +1,7 @@
 export const name = 'version-lens.toggle-hints'
 
 export const test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings }) => {
-  await Settings.update({ 'editor.codeLens': false, 'editor.hover': true })
+  await Settings.update({ 'editor.extensionCodeLens': false, 'editor.hover': true })
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/package.json`
   const content = '{\n  "dependencies": {\n    "lens-example": "^1.0.0"\n  }\n}'
@@ -10,9 +10,9 @@ export const test = async ({ Command, Editor, expect, FileSystem, Locator, Main,
 
   const lenses = Locator('.EditorCodeLenses')
   await expect(lenses).toHaveCount(0)
-  await Settings.update({ 'editor.codeLens': true })
+  await Settings.update({ 'editor.extensionCodeLens': true })
   await expect(lenses).toContainText('Update lens-example to 2.1.0')
-  await Settings.update({ 'editor.codeLens': false })
+  await Settings.update({ 'editor.extensionCodeLens': false })
   await expect(lenses).toHaveCount(0)
   await Editor.shouldHaveText(content)
   await Command.execute('Editor.showHover', { columnIndex: 8, rowIndex: 2 })

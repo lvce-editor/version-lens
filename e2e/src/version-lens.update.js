@@ -1,7 +1,7 @@
 export const name = 'version-lens.update'
 
 export const test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings }) => {
-  await Settings.update({ 'editor.codeLens': true, 'editor.lineNumbers': true })
+  await Settings.update({ 'editor.extensionCodeLens': true, 'editor.lineNumbers': true })
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/package.json`
   const content = '{\n  "dependencies": {\n    "lens-example": "^1.0.0"\n  }\n}'
