@@ -60,12 +60,14 @@ export const getDependencies = (uri: string, text: string): Dependency[] => {
     const dependenciesInSection = sectionValue.children ?? []
     for (const dependency of dependenciesInSection) {
       const [key, value] = dependency.children ?? []
-      if (isStringNode(key) && isStringNode(value)) {
-        const registry = registryDependency(key.value, value.value)
-        if (registry) {
-          dependencies.push({ ...registry, key, value })
-        }
+      if (!isStringNode(key) || !isStringNode(value)) {
+        continue
       }
+      const registry = registryDependency(key.value, value.value)
+      if (!registry) {
+        continue
+      }
+      dependencies.push({ ...registry, key, value })
     }
   }
   return dependencies
