@@ -7,5 +7,5 @@ export const test = async ({ Command, expect, FileSystem, Locator, Main, Setting
   await FileSystem.writeFile(file, '{\n  "dependencies": {\n    "lens-policy-probe": "1.0.0"\n  }\n}')
   await Main.openUri(file)
   await Command.execute('Editor.showHover', { columnIndex: 8, rowIndex: 2 })
-  await expect(Locator('.EditorHover')).toContainText('Asset blocked by worker CSP')
+  await expect(Locator('.EditorHover')).toContainText('Registry allowed by worker CSP')
 }

@@ -1,6 +1,6 @@
 import { valid } from 'semver'
 
-interface LatestVersion {
+export interface LatestVersion {
   readonly description: string
   readonly version: string
 }

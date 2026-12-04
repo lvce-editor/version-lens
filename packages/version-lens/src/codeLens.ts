@@ -1,6 +1,6 @@
 import { gt, minVersion, prerelease, satisfies, valid, validRange } from 'semver'
 import { getDependencies, type Dependency } from './dependencies.ts'
-import { getLatestVersion } from './npmRegistry.ts'
+import { getLatestVersion } from './registryClient.ts'
 
 interface Document {
   readonly text: string
