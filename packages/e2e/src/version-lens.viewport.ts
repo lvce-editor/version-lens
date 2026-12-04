@@ -1,6 +1,8 @@
+import type { Test } from '@lvce-editor/test-with-playwright'
+
 export const name = 'version-lens.viewport'
 
-export const test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings }) => {
   await Settings.update({ 'editor.extensionCodeLens': true, 'editor.lineNumbers': true })
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/package.json`
