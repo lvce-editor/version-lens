@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { readFile, writeFile } from 'node:fs/promises'
+import { copyFile, readFile, writeFile } from 'node:fs/promises'
 
 const directory = '../../.tmp/test-extension'
 const manifest = JSON.parse(await readFile('../version-lens/extension.json', 'utf8'))
@@ -15,5 +15,6 @@ await build({
   platform: 'browser',
 })
 await writeFile(`${directory}/extension.json`, JSON.stringify(manifest))
+await copyFile(`../version-lens/${manifest.icon}`, `${directory}/${manifest.icon}`)
 
 await writeFile(`${directory}/dist/policy-probe.txt`, 'reachable')
