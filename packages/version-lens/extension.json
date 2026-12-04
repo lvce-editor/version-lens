@@ -1,6 +1,7 @@
 {
   "id": "builtin.version-lens",
   "name": "Version Lens",
+  "icon": "icon.svg",
   "description": "Shows npm version information for dependencies in package.json.",
   "repository": "https://github.com/lvce-editor/version-lens",
   "browser": "dist/main.js",
