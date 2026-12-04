@@ -1,6 +1,8 @@
 const fetchFromBrowser = globalThis.fetch
 const responses = new Map([
   ['https://registry.npmjs.org/lens-example/latest', { version: '2.1.0', description: 'Mock package description' }],
+  ['https://registry.npmjs.org/lens-invalid-version/latest', { version: 'invalid' }],
+  ['https://registry.npmjs.org/lens-preview/latest', { version: '3.0.0-beta.1' }],
   ['https://registry.npmjs.org/%40sample%2Fexample/latest', { version: '4.0.0', description: 'Mock scoped package' }],
 ])
 
@@ -25,6 +27,9 @@ globalThis.fetch = async (input, options) => {
       version: '1.0.0',
       description: (await violation) ? 'Asset blocked by worker CSP' : 'No worker CSP violation',
     })
+  }
+  if (url === 'https://registry.npmjs.org/lens-network-error/latest') {
+    throw new TypeError('Mock registry network error')
   }
   const response = responses.get(url)
   return response ? Response.json(response) : new Response(null, { status: 404 })
