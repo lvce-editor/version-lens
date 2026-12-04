@@ -1,15 +1,17 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
-import { provideHover } from '../src/hover.ts'
+const getLatestVersion = jest.fn()
+jest.unstable_mockModule('../src/registryClient.ts', () => ({ getLatestVersion }))
+const { provideHover } = await import('../src/hover.ts')
 
 const uri = 'file:///project/package.json'
 const text = '{"dependencies":{"alias":"npm:@sample/real@^1.0.0","missing":"1.0.0","plain":"1.0.0"}}'
 
 afterEach(() => {
-  jest.restoreAllMocks()
+  getLatestVersion.mockReset()
 })
 
 test('shows the declared alias, latest version and description as plaintext', async () => {
-  jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '2.0.0', description: 'A library' }))
+  getLatestVersion.mockResolvedValue({ version: '2.0.0', description: 'A library' })
   await expect(provideHover({ uri, text }, text.indexOf('npm:'))).resolves.toEqual({
     documentation: '@sample/real · Declared: npm:@sample/real@^1.0.0 · Latest: 2.0.0 · A library',
     documentationFormat: 'plaintext',
@@ -17,7 +19,7 @@ test('shows the declared alias, latest version and description as plaintext', as
 })
 
 test('shows an unavailable version if the registry lookup fails', async () => {
-  jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'))
+  getLatestVersion.mockResolvedValue(undefined)
   await expect(provideHover({ uri, text }, text.indexOf('missing'))).resolves.toEqual({
     documentation: 'missing · Declared: 1.0.0 · Latest: unavailable',
     documentationFormat: 'plaintext',
@@ -25,7 +27,7 @@ test('shows an unavailable version if the registry lookup fails', async () => {
 })
 
 test('omits an empty description', async () => {
-  jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '1.1.0', description: ' ' }))
+  getLatestVersion.mockResolvedValue({ version: '1.1.0', description: '' })
   await expect(provideHover({ uri, text }, text.indexOf('plain'))).resolves.toEqual({
     documentation: 'plain · Declared: 1.0.0 · Latest: 1.1.0',
     documentationFormat: 'plaintext',
@@ -33,7 +35,6 @@ test('omits an empty description', async () => {
 })
 
 test('does not request registry data outside a dependency', async () => {
-  const fetch = jest.spyOn(globalThis, 'fetch')
   await expect(provideHover({ uri, text }, text.indexOf('dependencies'))).resolves.toBeUndefined()
-  expect(fetch).not.toHaveBeenCalled()
+  expect(getLatestVersion).not.toHaveBeenCalled()
 })

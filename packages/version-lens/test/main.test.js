@@ -1,6 +1,4 @@
 import { expect, jest, test } from '@jest/globals'
-import { provideCodeLenses, resolveCodeLens } from '../src/codeLens.ts'
-import { provideHover } from '../src/hover.ts'
 
 test('registers the extension providers after activating the API', async () => {
   let activated = false
@@ -11,8 +9,15 @@ test('registers the extension providers after activating the API', async () => {
   const assertActivated = () => expect(activated).toBe(true)
   const registerCommand = jest.fn(assertActivated)
   const registerHoverProvider = jest.fn(assertActivated)
-  jest.unstable_mockModule('@lvce-editor/api', () => ({ activate, registerCommand, registerHoverProvider }))
+  jest.unstable_mockModule('@lvce-editor/api', () => ({
+    activate,
+    createRpc: jest.fn(),
+    registerCommand,
+    registerHoverProvider,
+  }))
 
+  const { provideCodeLenses, resolveCodeLens } = await import('../src/codeLens.ts')
+  const { provideHover } = await import('../src/hover.ts')
   await import('../src/main.ts')
 
   expect(activate).toHaveBeenCalledTimes(1)

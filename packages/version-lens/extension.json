@@ -5,7 +5,16 @@
   "repository": "https://github.com/lvce-editor/version-lens",
   "browser": "dist/main.js",
   "isolated": true,
-  "contentSecurityPolicy": ["default-src 'none'", "connect-src https://registry.npmjs.org", "script-src 'self'"],
+  "contentSecurityPolicy": ["default-src 'none'", "script-src 'self'"],
+  "rpc": [
+    {
+      "id": "builtin.version-lens.registry-worker",
+      "type": "web-worker",
+      "name": "Version Lens Registry Worker",
+      "url": "dist/registryWorker.js",
+      "contentSecurityPolicy": ["default-src 'none'", "script-src 'self'", "connect-src https://registry.npmjs.org"]
+    }
+  ],
   "activation": ["onHover:json", "onCodeLens:json"],
   "hoverProviders": [
     {
