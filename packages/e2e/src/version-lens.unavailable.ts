@@ -1,6 +1,8 @@
+import type { Test } from '@lvce-editor/test-with-playwright'
+
 export const name = 'version-lens.unavailable'
 
-export const test = async ({ Command, expect, FileSystem, Locator, Main, Settings }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Settings }) => {
   await Settings.update({ 'editor.hover': true })
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/package.json`

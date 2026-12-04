@@ -1,6 +1,8 @@
+import type { Test } from '@lvce-editor/test-with-playwright'
+
 export const name = 'version-lens.update'
 
-export const test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings }) => {
   await Settings.update({ 'editor.extensionCodeLens': true, 'editor.lineNumbers': true })
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/package.json`
@@ -10,10 +12,13 @@ export const test = async ({ Command, Editor, expect, FileSystem, Locator, Main,
 
   const action = Locator('.EditorCodeLensAction')
   await expect(action).toHaveText('Update lens-example to 2.1.0')
-  await expect(Locator('.LineNumber').nth(3)).toHaveText('3')
+  const lineNumber = Locator('.LineNumber').nth(3)
+  await expect(lineNumber).toHaveText('3')
+  // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- Exercise the rendered Code Lens click handler.
   await action.click()
   await Editor.shouldHaveText(content.replace('^1.0.0', '^2.1.0'))
-  await expect(Locator('.EditorCodeLenses')).toHaveText('lens-example: latest 2.1.0')
+  const lenses = Locator('.EditorCodeLenses')
+  await expect(lenses).toHaveText('lens-example: latest 2.1.0')
 
   await Command.execute('Editor.undo')
   await Editor.shouldHaveText(content)

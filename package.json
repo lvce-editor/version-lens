@@ -13,7 +13,7 @@
     "test": "npm test --workspaces --if-present",
     "lint": "eslint . && prettier --check . && knip",
     "package": "npm run package --workspace=packages/build",
-    "type-check": "npm run type-check --workspace=packages/version-lens"
+    "type-check": "npm run type-check --workspaces --if-present"
   },
   "devDependencies": {
     "@lvce-editor/eslint-config": "^19.1.0",
