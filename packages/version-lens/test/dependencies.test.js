@@ -1,5 +1,6 @@
 import { expect, test } from '@jest/globals'
-import { getDependencies, getDependencyAtOffset } from '../src/dependencies.ts'
+import { getDependencies } from '../src/parts/GetDependencies/GetDependencies.ts'
+import { getDependencyAtOffset } from '../src/parts/GetDependencyAtOffset/GetDependencyAtOffset.ts'
 
 const uri = 'file:///project/package.json'
 const text = `{
