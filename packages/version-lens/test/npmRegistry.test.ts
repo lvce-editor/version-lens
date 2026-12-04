@@ -62,7 +62,7 @@ test.each([
 test('evicts the oldest entry when the cache reaches its capacity', async () => {
   const fetch = jest
     .spyOn(globalThis, 'fetch')
-    .mockImplementation(async (): Response => Response.json({ version: '1.0.0' }))
+    .mockImplementation(async (): Promise<Response> => Response.json({ version: '1.0.0' }))
   const names = Array.from({ length: 129 }, (_, index) => `eviction-${index}`)
 
   await Promise.all(names.map(getLatestVersion))
