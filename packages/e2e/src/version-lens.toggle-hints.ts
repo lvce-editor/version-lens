@@ -1,6 +1,8 @@
+import type { Test } from '@lvce-editor/test-with-playwright'
+
 export const name = 'version-lens.toggle-hints'
 
-export const test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings }) => {
   await Settings.update({ 'editor.extensionCodeLens': false, 'editor.hover': true })
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/package.json`
@@ -16,5 +18,6 @@ export const test = async ({ Command, Editor, expect, FileSystem, Locator, Main,
   await expect(lenses).toHaveCount(0)
   await Editor.shouldHaveText(content)
   await Command.execute('Editor.showHover', { columnIndex: 8, rowIndex: 2 })
-  await expect(Locator('.EditorHover')).toContainText('Latest: 2.1.0')
+  const hover = Locator('.EditorHover')
+  await expect(hover).toContainText('Latest: 2.1.0')
 }

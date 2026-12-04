@@ -1,0 +1,4 @@
+{
+  "extends": "../version-lens/tsconfig.json",
+  "include": ["src"]
+}

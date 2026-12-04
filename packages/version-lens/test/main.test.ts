@@ -8,18 +8,22 @@ test('registers the extension providers after activating the API', async () => {
     await Promise.resolve()
     activated = true
   })
-  const assertActivated = () => expect(activated).toBe(true)
+  const assertActivated = (): void => {
+    expect(activated).toBe(true)
+  }
   const registerCommand = jest.fn(assertActivated)
   const registerHoverProvider = jest.fn(assertActivated)
+  // Intercept the extension host API before importing the entry point, which activates it at module scope.
+  // eslint-disable-next-line jest/no-restricted-jest-methods
   jest.unstable_mockModule('@lvce-editor/api', () => ({ activate, registerCommand, registerHoverProvider }))
 
   await import('../src/main.ts')
 
   expect(activate).toHaveBeenCalledTimes(1)
   expect(registerHoverProvider).toHaveBeenCalledTimes(1)
-  expect(registerHoverProvider).toHaveBeenCalledWith({ id: 'versionLens.npmHover', languageId: 'json', provideHover })
+  expect(registerHoverProvider.mock.calls).toEqual([[{ id: 'versionLens.npmHover', languageId: 'json', provideHover }]])
   expect(registerCommand.mock.calls).toEqual([
-    [{ id: 'versionLens.provideCodeLenses', execute: provideCodeLenses }],
-    [{ id: 'versionLens.resolveCodeLens', execute: resolveCodeLens }],
+    [{ execute: provideCodeLenses, id: 'versionLens.provideCodeLenses' }],
+    [{ execute: resolveCodeLens, id: 'versionLens.resolveCodeLens' }],
   ])
 })
