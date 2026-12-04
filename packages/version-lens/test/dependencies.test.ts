@@ -17,10 +17,10 @@ const text = `{
 
 test('finds registry dependencies by key or version offset', () => {
   for (const token of ['library', '^1.0.0']) {
-    expect(getDependencyAtOffset(uri, text, text.indexOf(token)).registryName).toBe('library')
+    expect(getDependencyAtOffset(uri, text, text.indexOf(token))?.registryName).toBe('library')
   }
-  expect(getDependencyAtOffset(uri, text, text.indexOf('npm:')).registryName).toBe('@sample/real')
-  expect(getDependencies(uri, text).map(({ registryName, range }) => [registryName, range])).toEqual([
+  expect(getDependencyAtOffset(uri, text, text.indexOf('npm:'))?.registryName).toBe('@sample/real')
+  expect(getDependencies(uri, text).map(({ range, registryName }) => [registryName, range])).toEqual([
     ['library', '^1.0.0'],
     ['@sample/real', 'next'],
     ['@sample/other', '~2.0.0'],
@@ -50,9 +50,9 @@ test('accepts JSONC with optional and peer dependencies, tags and unversioned al
   }`
 
   expect(getDependencies('package.json', manifest)).toMatchObject([
-    { registryName: 'library', range: 'next', alias: false },
-    { registryName: '@sample/real', range: '*', alias: true },
-    { registryName: 'peer', range: '>=1.0.0', alias: false },
+    { alias: false, range: 'next', registryName: 'library' },
+    { alias: true, range: '*', registryName: '@sample/real' },
+    { alias: false, range: '>=1.0.0', registryName: 'peer' },
   ])
 })
 
