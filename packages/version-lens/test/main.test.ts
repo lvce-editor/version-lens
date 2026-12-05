@@ -1,7 +1,7 @@
 import { expect, jest, test } from '@jest/globals'
 import { provideCodeLenses } from '../src/parts/ProvideCodeLenses/ProvideCodeLenses.ts'
-import { resolveCodeLens } from '../src/parts/ResolveCodeLens/ResolveCodeLens.ts'
 import { provideHover } from '../src/parts/ProvideHover/ProvideHover.ts'
+import { resolveCodeLens } from '../src/parts/ResolveCodeLens/ResolveCodeLens.ts'
 
 test('registers the extension providers after activating the API', async () => {
   let activated = false
