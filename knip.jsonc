@@ -12,8 +12,8 @@
       "project": ["*.js", "src/**/*.ts"],
     },
     "packages/version-lens": {
-      "entry": ["test/*.test.js"],
-      "project": ["src/**/*.ts", "test/**/*.js"],
+      "entry": ["test/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"],
     },
   },
 }

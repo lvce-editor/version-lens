@@ -18,12 +18,16 @@ test('resolves an update only for the dependency and specifier the hint describe
   jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '4.1.0' }))
 
   const [lens] = await provideCodeLenses({ text, uri })
-  expect(lens).toMatchObject({ rowIndex: 3, label: 'Update library to 4.1.0' })
-  const edit = resolveCodeLens({ text, uri }, lens.action)
-  expect(text.slice(edit.offset, edit.offset + edit.deleted)).toBe('"^1.0.0"')
-  expect(edit.inserted).toBe('"^4.1.0"')
-  expect(resolveCodeLens({ text: text.replace('^1.0.0', '^1.1.0'), uri }, lens.action)).toBeUndefined()
-  expect(resolveCodeLens({ text: text.replace('library', 'another'), uri }, lens.action)).toBeUndefined()
+  expect(lens).toMatchObject({ label: 'Update library to 4.1.0', rowIndex: 3 })
+  const { action } = lens
+  if (action === undefined) {
+    throw new Error('Expected the code lens to provide an update action')
+  }
+  const edit = resolveCodeLens({ text, uri }, action)
+  expect(edit && text.slice(edit.offset, edit.offset + edit.deleted)).toBe('"^1.0.0"')
+  expect(edit?.inserted).toBe('"^4.1.0"')
+  expect(resolveCodeLens({ text: text.replace('^1.0.0', '^1.1.0'), uri }, action)).toBeUndefined()
+  expect(resolveCodeLens({ text: text.replace('library', 'another'), uri }, action)).toBeUndefined()
 })
 
 test.each([
@@ -35,8 +39,12 @@ test.each([
   const text = JSON.stringify({ dependencies: { [name]: specifier } })
   const [lens] = await provideCodeLenses({ text, uri })
 
-  expect(lens).toMatchObject({ rowIndex: 0, label: `Update ${name} to 3.0.0` })
-  expect(resolveCodeLens({ text, uri }, lens.action)?.inserted).toBe(inserted)
+  expect(lens).toMatchObject({ label: `Update ${name} to 3.0.0`, rowIndex: 0 })
+  const { action } = lens
+  if (action === undefined) {
+    throw new Error('Expected the code lens to provide an update action')
+  }
+  expect(resolveCodeLens({ text, uri }, action)?.inserted).toBe(inserted)
 })
 
 test.each([
@@ -48,7 +56,7 @@ test.each([
   jest.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ version: latest }))
   const text = JSON.stringify({ dependencies: { [name]: specifier } })
 
-  await expect(provideCodeLenses({ text, uri })).resolves.toEqual([{ rowIndex: 0, label: `${name}: latest ${latest}` }])
+  await expect(provideCodeLenses({ text, uri })).resolves.toEqual([{ label: `${name}: latest ${latest}`, rowIndex: 0 }])
 })
 
 test('rejects actions that no longer describe a valid update', () => {
@@ -62,24 +70,31 @@ test('rejects actions that no longer describe a valid update', () => {
 })
 
 test('keeps document order when requests finish out of order and skips unavailable versions', async () => {
-  let finishFirstRequest
+  const { promise: firstRequest, resolve: finishFirstRequest } = Promise.withResolvers<Response>()
   jest.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+    if (typeof url !== 'string') {
+      throw new TypeError('Expected a registry URL string')
+    }
     if (url.endsWith('/first/latest')) {
-      return new Promise((resolve) => {
-        finishFirstRequest = resolve
-      })
+      return firstRequest
     }
     const response = url.endsWith('/missing/latest')
       ? new Response(null, { status: 404 })
       : Response.json({ version: '2.0.0' })
     return Promise.resolve(response)
   })
-  const text = JSON.stringify({ dependencies: { first: '1.0.0', missing: '1.0.0', last: '1.0.0' } }, null, 2)
+  const text = `{
+  "dependencies": {
+    "first": "1.0.0",
+    "missing": "1.0.0",
+    "last": "1.0.0"
+  }
+}`
   const lenses = provideCodeLenses({ text, uri })
   finishFirstRequest(Response.json({ version: '2.0.0' }))
 
   await expect(lenses).resolves.toMatchObject([
-    { rowIndex: 2, label: 'Update first to 2.0.0' },
-    { rowIndex: 4, label: 'Update last to 2.0.0' },
+    { label: 'Update first to 2.0.0', rowIndex: 2 },
+    { label: 'Update last to 2.0.0', rowIndex: 4 },
   ])
 })
