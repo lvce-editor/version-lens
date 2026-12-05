@@ -8,7 +8,9 @@ for (const file of ['LICENSE', 'README.md', 'thirdpartynotices.txt', 'dist/main.
   await copyFile(`../../${file}`, `${staging}/${file}`)
 }
 
-await copyFile('../version-lens/extension.json', `${staging}/extension.json`)
+for (const file of ['extension.json', 'icon.svg']) {
+  await copyFile(`../version-lens/${file}`, `${staging}/${file}`)
+}
 
 await packageExtension({
   highestCompression: true,

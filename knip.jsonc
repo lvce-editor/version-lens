@@ -8,12 +8,12 @@
       "project": ["*.js"],
     },
     "packages/e2e": {
-      "entry": ["e2e.config.js", "mock-extension.js", "src/*.js"],
-      "project": ["**/*.js"],
+      "entry": ["e2e.config.js", "mock-extension.js", "src/*.ts"],
+      "project": ["*.js", "src/**/*.ts"],
     },
     "packages/version-lens": {
-      "entry": ["test/*.test.js"],
-      "project": ["src/**/*.ts", "test/**/*.js"],
+      "entry": ["test/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"],
     },
   },
 }
