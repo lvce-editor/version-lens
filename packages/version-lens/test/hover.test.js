@@ -1,5 +1,5 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
-import { provideHover } from '../src/hover.ts'
+import { provideHover } from '../src/parts/ProvideHover/ProvideHover.ts'
 
 const uri = 'file:///project/package.json'
 const text = '{"dependencies":{"alias":"npm:@sample/real@^1.0.0","missing":"1.0.0","plain":"1.0.0"}}'

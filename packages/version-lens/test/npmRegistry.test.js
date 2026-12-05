@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
-import { getLatestVersion } from '../src/npmRegistry.ts'
+import { getLatestVersion } from '../src/parts/GetLatestVersion/GetLatestVersion.ts'
 
 beforeEach(() => {
   jest.spyOn(Date, 'now').mockReturnValue(0)

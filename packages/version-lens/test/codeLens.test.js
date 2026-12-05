@@ -1,5 +1,6 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
-import { provideCodeLenses, resolveCodeLens } from '../src/codeLens.ts'
+import { provideCodeLenses } from '../src/parts/ProvideCodeLenses/ProvideCodeLenses.ts'
+import { resolveCodeLens } from '../src/parts/ResolveCodeLens/ResolveCodeLens.ts'
 
 const uri = 'file:///project/package.json'
 

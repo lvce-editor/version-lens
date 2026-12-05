@@ -1,6 +1,7 @@
 import { activate as activateExtensionApi, registerCommand, registerHoverProvider } from '@lvce-editor/api'
-import { provideCodeLenses, resolveCodeLens } from './codeLens.ts'
-import { provideHover } from './hover.ts'
+import { provideCodeLenses } from './parts/ProvideCodeLenses/ProvideCodeLenses.ts'
+import { provideHover } from './parts/ProvideHover/ProvideHover.ts'
+import { resolveCodeLens } from './parts/ResolveCodeLens/ResolveCodeLens.ts'
 
 await activateExtensionApi()
 registerHoverProvider({
