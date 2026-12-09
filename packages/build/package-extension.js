@@ -4,7 +4,7 @@ import { copyFile, mkdir, rm } from 'node:fs/promises'
 const staging = '../../.tmp/package'
 await rm(staging, { recursive: true, force: true })
 await mkdir(`${staging}/dist`, { recursive: true })
-for (const file of ['LICENSE', 'README.md', 'thirdpartynotices.txt', 'dist/main.js']) {
+for (const file of ['LICENSE', 'README.md', 'thirdpartynotices.txt', 'dist/main.js', 'dist/registryWorker.js']) {
   await copyFile(`../../${file}`, `${staging}/${file}`)
 }
 

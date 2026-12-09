@@ -1,8 +1,8 @@
 import type { CodeLens } from '../CodeLens/CodeLens.ts'
 import type { Document } from '../Document/Document.ts'
 import { getDependencies } from '../GetDependencies/GetDependencies.ts'
-import { getLatestVersion } from '../GetLatestVersion/GetLatestVersion.ts'
 import { getReplacement } from '../GetReplacement/GetReplacement.ts'
+import { getLatestVersion } from '../RegistryClient/RegistryClient.ts'
 
 export const provideCodeLenses = async ({ text, uri }: Document): Promise<CodeLens[]> => {
   let newline = text.indexOf('\n')

@@ -1,11 +1,17 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
-import { provideCodeLenses } from '../src/parts/ProvideCodeLenses/ProvideCodeLenses.ts'
-import { resolveCodeLens } from '../src/parts/ResolveCodeLens/ResolveCodeLens.ts'
+import type { LatestVersion } from '../src/parts/LatestVersion/LatestVersion.ts'
+
+const getLatestVersion = jest.fn<(name: string) => Promise<LatestVersion | undefined>>()
+// Mock the worker client so the code lens tests run without an extension host or registry access.
+// eslint-disable-next-line jest/no-restricted-jest-methods
+jest.unstable_mockModule('../src/parts/RegistryClient/RegistryClient.ts', () => ({ getLatestVersion }))
+const { provideCodeLenses } = await import('../src/parts/ProvideCodeLenses/ProvideCodeLenses.ts')
+const { resolveCodeLens } = await import('../src/parts/ResolveCodeLens/ResolveCodeLens.ts')
 
 const uri = 'file:///project/package.json'
 
 afterEach(() => {
-  jest.restoreAllMocks()
+  getLatestVersion.mockReset()
 })
 
 test('resolves an update only for the dependency and specifier the hint described', async () => {
@@ -15,7 +21,7 @@ test('resolves an update only for the dependency and specifier the hint describe
     "library": "^1.0.0"
   }
 }`
-  jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '4.1.0' }))
+  getLatestVersion.mockResolvedValue({ description: '', version: '4.1.0' })
 
   const [lens] = await provideCodeLenses({ text, uri })
   expect(lens).toMatchObject({ label: 'Update library to 4.1.0', rowIndex: 3 })
@@ -35,7 +41,7 @@ test.each([
   ['exact', '1.0.0', '"3.0.0"'],
   ['compound', '^1.0.0 || ^2.0.0', '"3.0.0"'],
 ])('resolves an update for a %s specifier', async (name, specifier, inserted) => {
-  jest.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ version: '3.0.0' }))
+  getLatestVersion.mockResolvedValue({ description: '', version: '3.0.0' })
   const text = JSON.stringify({ dependencies: { [name]: specifier } })
   const [lens] = await provideCodeLenses({ text, uri })
 
@@ -53,7 +59,7 @@ test.each([
   ['prerelease', '^1.0.0', '3.0.0-beta.1'],
   ['tag', 'next', '3.0.0'],
 ])('shows the latest version without an update for %s', async (name, specifier, latest) => {
-  jest.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ version: latest }))
+  getLatestVersion.mockResolvedValue({ description: '', version: latest })
   const text = JSON.stringify({ dependencies: { [name]: specifier } })
 
   await expect(provideCodeLenses({ text, uri })).resolves.toEqual([{ label: `${name}: latest ${latest}`, rowIndex: 0 }])
@@ -70,18 +76,15 @@ test('rejects actions that no longer describe a valid update', () => {
 })
 
 test('keeps document order when requests finish out of order and skips unavailable versions', async () => {
-  const { promise: firstRequest, resolve: finishFirstRequest } = Promise.withResolvers<Response>()
-  jest.spyOn(globalThis, 'fetch').mockImplementation((url) => {
-    if (typeof url !== 'string') {
-      throw new TypeError('Expected a registry URL string')
-    }
-    if (url.endsWith('/first/latest')) {
+  const { promise: firstRequest, resolve: finishFirstRequest } = Promise.withResolvers<{
+    description: string
+    version: string
+  }>()
+  getLatestVersion.mockImplementation((name: unknown) => {
+    if (name === 'first') {
       return firstRequest
     }
-    const response = url.endsWith('/missing/latest')
-      ? new Response(null, { status: 404 })
-      : Response.json({ version: '2.0.0' })
-    return Promise.resolve(response)
+    return Promise.resolve(name === 'missing' ? undefined : { description: '', version: '2.0.0' })
   })
   const text = `{
   "dependencies": {
@@ -91,7 +94,7 @@ test('keeps document order when requests finish out of order and skips unavailab
   }
 }`
   const lenses = provideCodeLenses({ text, uri })
-  finishFirstRequest(Response.json({ version: '2.0.0' }))
+  finishFirstRequest({ description: '', version: '2.0.0' })
 
   await expect(lenses).resolves.toMatchObject([
     { label: 'Update first to 2.0.0', rowIndex: 2 },

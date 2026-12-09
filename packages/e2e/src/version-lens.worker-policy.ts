@@ -10,5 +10,5 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   await Main.openUri(file)
   await Command.execute('Editor.showHover', { columnIndex: 8, rowIndex: 2 })
   const hover = Locator('.EditorHover')
-  await expect(hover).toContainText('Asset blocked by worker CSP')
+  await expect(hover).toContainText('Registry allowed by worker CSP')
 }

@@ -8,10 +8,13 @@ manifest.languages = [{ id: 'json', extensions: ['.json'] }]
 
 await build({
   bundle: true,
-  entryPoints: ['mock-extension.js'],
+  entryPoints: [
+    { in: 'mock-extension.js', out: manifest.browser.replace(/\.js$/, '') },
+    { in: 'mock-registry-worker.js', out: manifest.rpc[0].url.replace(/\.js$/, '') },
+  ],
   external: ['electron', 'node:*'],
   format: 'esm',
-  outfile: `${directory}/${manifest.browser}`,
+  outdir: directory,
   platform: 'browser',
 })
 await writeFile(`${directory}/extension.json`, JSON.stringify(manifest))
