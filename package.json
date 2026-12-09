@@ -13,10 +13,10 @@
     "test": "npm test --workspaces --if-present",
     "lint": "eslint . && prettier --check . && knip",
     "package": "npm run package --workspace=packages/build",
-    "type-check": "npm run type-check --workspace=packages/version-lens"
+    "type-check": "npm run type-check --workspaces --if-present"
   },
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^19.0.1",
+    "@lvce-editor/eslint-config": "^19.1.0",
     "eslint": "10.14.0",
     "knip": "^6.44.1",
     "prettier": "^3.9.6"

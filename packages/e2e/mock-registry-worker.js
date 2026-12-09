@@ -2,6 +2,8 @@ import { wasBlockedByConnectSrc } from './was-blocked-by-connect-src.js'
 
 const responses = new Map([
   ['https://registry.npmjs.org/lens-example/latest', { version: '2.1.0', description: 'Mock package description' }],
+  ['https://registry.npmjs.org/lens-invalid-version/latest', { version: 'invalid' }],
+  ['https://registry.npmjs.org/lens-preview/latest', { version: '3.0.0-beta.1' }],
   ['https://registry.npmjs.org/%40sample%2Fexample/latest', { version: '4.0.0', description: 'Mock scoped package' }],
 ])
 const probe = 'https://registry.npmjs.org/lens-policy-probe/latest'
@@ -19,6 +21,9 @@ globalThis.fetch = async (input, options) => {
       version: '1.0.0',
       description: !registryBlocked && externalBlocked ? 'Registry allowed by worker CSP' : 'Unexpected worker CSP',
     })
+  }
+  if (url === 'https://registry.npmjs.org/lens-network-error/latest') {
+    throw new TypeError('Mock registry network error')
   }
   const response = responses.get(url)
   return response ? Response.json(response) : new Response(null, { status: 404 })

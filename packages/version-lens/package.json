@@ -39,7 +39,7 @@
       ]
     },
     "testMatch": [
-      "<rootDir>/test/**/*.test.js"
+      "<rootDir>/test/**/*.test.ts"
     ],
     "collectCoverage": true,
     "collectCoverageFrom": [
