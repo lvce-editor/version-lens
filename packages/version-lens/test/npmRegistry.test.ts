@@ -7,7 +7,29 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.restoreAllMocks()
+  delete (globalThis as { caches?: unknown }).caches
 })
+
+const keyFor = (name: string): string => `https://version-lens.invalid/${encodeURIComponent(name)}`
+
+const createCacheStorage = (): { entries: Map<string, string>; storage: CacheStorage } => {
+  const entries = new Map<string, string>()
+  const cache = {
+    match: async (key: string): Promise<Response | undefined> => {
+      const body = entries.get(key)
+      return body === undefined ? undefined : new Response(body)
+    },
+    put: async (key: string, response: Response): Promise<void> => {
+      entries.set(key, await response.text())
+    },
+  }
+  const storage = { open: async (): Promise<typeof cache> => cache }
+  return { entries, storage: storage as unknown as CacheStorage }
+}
+
+const useCacheStorage = (storage: unknown): void => {
+  Object.defineProperty(globalThis, 'caches', { configurable: true, value: storage, writable: true })
+}
 
 test('encodes scoped names and shares pending and cached requests until the success TTL', async () => {
   const fetch = jest
@@ -71,4 +93,99 @@ test('evicts the oldest entry when the cache reaches its capacity', async () => 
   expect(fetch).toHaveBeenCalledTimes(129)
   await getLatestVersion('eviction-0')
   expect(fetch).toHaveBeenCalledTimes(130)
+})
+
+test('serves a persisted entry younger than five minutes without a network request', async () => {
+  const { entries, storage } = createCacheStorage()
+  useCacheStorage(storage)
+  entries.set(keyFor('persisted'), JSON.stringify({ description: 'x'.repeat(1200), fetchedAt: 0, version: '2.5.0' }))
+  const fetch = jest.spyOn(globalThis, 'fetch')
+
+  await expect(getLatestVersion('persisted')).resolves.toEqual({ description: 'x'.repeat(1000), version: '2.5.0' })
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('refetches an expired persisted entry and overwrites it', async () => {
+  const { entries, storage } = createCacheStorage()
+  useCacheStorage(storage)
+  entries.set(keyFor('expired'), JSON.stringify({ description: 'Old', fetchedAt: 0, version: '1.0.0' }))
+  const fetch = jest
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json({ description: 'New', version: '2.0.0' }))
+  jest.mocked(Date.now).mockReturnValue(300_000)
+
+  await expect(getLatestVersion('expired')).resolves.toEqual({ description: 'New', version: '2.0.0' })
+  expect(fetch).toHaveBeenCalledTimes(1)
+  const body = entries.get(keyFor('expired')) ?? ''
+  expect(JSON.parse(body)).toEqual({ description: 'New', fetchedAt: 300_000, version: '2.0.0' })
+})
+
+test('falls back to a stale persisted entry when the refresh fails without persisting the failure', async () => {
+  const { entries, storage } = createCacheStorage()
+  useCacheStorage(storage)
+  const stored = JSON.stringify({ description: 'Last known', fetchedAt: 0, version: '1.2.3' })
+  entries.set(keyFor('stale-offline'), stored)
+  const fetch = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'))
+  jest.mocked(Date.now).mockReturnValue(300_000)
+
+  await expect(getLatestVersion('stale-offline')).resolves.toEqual({ description: 'Last known', version: '1.2.3' })
+  expect(entries.get(keyFor('stale-offline'))).toBe(stored)
+
+  jest.mocked(Date.now).mockReturnValue(314_999)
+  await expect(getLatestVersion('stale-offline')).resolves.toEqual({ description: 'Last known', version: '1.2.3' })
+  expect(fetch).toHaveBeenCalledTimes(1)
+  jest.mocked(Date.now).mockReturnValue(315_000)
+  await expect(getLatestVersion('stale-offline')).resolves.toEqual({ description: 'Last known', version: '1.2.3' })
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
+test('keeps network behaviour when Cache Storage is missing', async () => {
+  const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '4.0.0' }))
+
+  await expect(getLatestVersion('no-storage')).resolves.toEqual({ description: '', version: '4.0.0' })
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('keeps network behaviour when Cache Storage throws', async () => {
+  useCacheStorage({
+    open: async (): Promise<never> => {
+      throw new Error('storage disabled')
+    },
+  })
+  const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '5.0.0' }))
+
+  await expect(getLatestVersion('throwing-storage')).resolves.toEqual({ description: '', version: '5.0.0' })
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('returns the fetched value when writing to Cache Storage fails', async () => {
+  useCacheStorage({
+    open: async (): Promise<unknown> => ({
+      match: async (): Promise<undefined> => undefined,
+      put: async (): Promise<never> => {
+        throw new Error('quota exceeded')
+      },
+    }),
+  })
+  jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '6.0.0' }))
+
+  await expect(getLatestVersion('write-fails')).resolves.toEqual({ description: '', version: '6.0.0' })
+})
+
+test.each([
+  ['invalid JSON', '{'],
+  ['null', 'null'],
+  ['invalid version', JSON.stringify({ description: '', fetchedAt: 0, version: 'latest' })],
+  ['numeric version', JSON.stringify({ description: '', fetchedAt: 0, version: 1 })],
+  ['missing description', JSON.stringify({ fetchedAt: 0, version: '1.0.0' })],
+  ['missing timestamp', JSON.stringify({ description: '', version: '1.0.0' })],
+  ['future timestamp', JSON.stringify({ description: '', fetchedAt: 1, version: '1.0.0' })],
+])('ignores a corrupt persisted entry (%s)', async (label, body) => {
+  const { entries, storage } = createCacheStorage()
+  useCacheStorage(storage)
+  entries.set(keyFor(`corrupt-${label}`), body)
+  const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '7.0.0' }))
+
+  await expect(getLatestVersion(`corrupt-${label}`)).resolves.toEqual({ description: '', version: '7.0.0' })
+  expect(fetch).toHaveBeenCalledTimes(1)
 })
