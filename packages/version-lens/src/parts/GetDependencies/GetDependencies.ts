@@ -1,4 +1,4 @@
-import { parseTree } from 'jsonc-parser'
+import { parseTree, type Node } from 'jsonc-parser'
 import type { Dependency } from '../Dependency/Dependency.ts'
 import { getRegistryDependency } from '../GetRegistryDependency/GetRegistryDependency.ts'
 import { isStringNode } from '../IsStringNode/IsStringNode.ts'
@@ -16,7 +16,7 @@ export const getDependencies = (uri: string, text: string): Dependency[] => {
   const dependencies: Dependency[] = []
   const sectionsInFile = root.children ?? []
   for (const section of sectionsInFile) {
-    const [sectionName, sectionValue] = section.children ?? []
+    const [sectionName, sectionValue] = (section.children ?? []) as readonly (Node | undefined)[]
     if (!isStringNode(sectionName) || !sections.has(sectionName.value) || sectionValue?.type !== 'object') {
       continue
     }

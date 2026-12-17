@@ -10,6 +10,7 @@
     "packages/e2e": {
       "entry": ["e2e.config.js", "mock-extension.js", "mock-registry-worker.js", "src/*.ts"],
       "project": ["*.js", "src/**/*.ts"],
+      "ignoreBinaries": ["playwright"],
     },
     "packages/version-lens": {
       "entry": ["test/*.test.ts"],
