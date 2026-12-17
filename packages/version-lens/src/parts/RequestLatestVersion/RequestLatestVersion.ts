@@ -21,8 +21,7 @@ export const requestLatestVersion = async (name: string): Promise<LatestVersion 
     if (!version) {
       return undefined
     }
-    const description =
-      'description' in data && typeof data.description === 'string' ? data.description.slice(0, 1000).trim() : ''
+    const description = 'description' in data && typeof data.description === 'string' ? data.description.slice(0, 1000).trim() : ''
     return { description, version }
   } catch {
     return undefined

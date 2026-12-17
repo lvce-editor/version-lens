@@ -16,14 +16,14 @@
     "type-check": "npm run type-check --workspaces --if-present"
   },
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^19.1.0",
+    "@lvce-editor/eslint-config": "^19.4.0",
     "eslint": "10.14.0",
     "knip": "^6.44.1",
     "prettier": "^3.9.6"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
-    "singleQuote": true,
-    "printWidth": 120
+    "singleQuote": true
   }
 }

@@ -58,11 +58,7 @@ export const readStoredLatestVersion = async (name: string): Promise<StoredLates
   }
 }
 
-export const writeStoredLatestVersion = async (
-  name: string,
-  latestVersion: LatestVersion,
-  fetchedAt: number,
-): Promise<void> => {
+export const writeStoredLatestVersion = async (name: string, latestVersion: LatestVersion, fetchedAt: number): Promise<void> => {
   try {
     const storage = getCacheStorage()
     if (!storage) {

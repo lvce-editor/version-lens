@@ -82,9 +82,7 @@ test.each([
 })
 
 test('evicts the oldest entry when the cache reaches its capacity', async () => {
-  const fetch = jest
-    .spyOn(globalThis, 'fetch')
-    .mockImplementation(async (): Promise<Response> => Response.json({ version: '1.0.0' }))
+  const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async (): Promise<Response> => Response.json({ version: '1.0.0' }))
   const names = Array.from({ length: 129 }, (_, index) => `eviction-${index}`)
 
   await Promise.all(names.map(getLatestVersion))
@@ -109,9 +107,7 @@ test('refetches an expired persisted entry and overwrites it', async () => {
   const { entries, storage } = createCacheStorage()
   useCacheStorage(storage)
   entries.set(keyFor('expired'), JSON.stringify({ description: 'Old', fetchedAt: 0, version: '1.0.0' }))
-  const fetch = jest
-    .spyOn(globalThis, 'fetch')
-    .mockResolvedValueOnce(Response.json({ description: 'New', version: '2.0.0' }))
+  const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ description: 'New', version: '2.0.0' }))
   jest.mocked(Date.now).mockReturnValue(300_000)
 
   await expect(getLatestVersion('expired')).resolves.toEqual({ description: 'New', version: '2.0.0' })

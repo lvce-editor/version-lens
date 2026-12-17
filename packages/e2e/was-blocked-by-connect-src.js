@@ -8,9 +8,7 @@ export const wasBlockedByConnectSrc = async (url) => {
   globalThis.addEventListener('securitypolicyviolation', onViolation)
   const timeout = setTimeout(resolve, 1000, false)
   try {
-    await fetch(url, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1000) }).catch(
-      () => undefined,
-    )
+    await fetch(url, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1000) }).catch(() => undefined)
     return await promise
   } finally {
     clearTimeout(timeout)

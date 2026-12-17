@@ -3,13 +3,7 @@ import type { Dependency } from '../Dependency/Dependency.ts'
 
 export const getReplacement = (dependency: Dependency, version: unknown): string | undefined => {
   const { alias, range, registryName } = dependency
-  if (
-    typeof version !== 'string' ||
-    !valid(version) ||
-    !validRange(range) ||
-    prerelease(version) ||
-    satisfies(version, range)
-  ) {
+  if (typeof version !== 'string' || !valid(version) || !validRange(range) || prerelease(version) || satisfies(version, range)) {
     return undefined
   }
   const minimum = minVersion(range)
