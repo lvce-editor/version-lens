@@ -26,9 +26,7 @@ export const provideCodeLenses = async ({ text, uri }: Document): Promise<CodeLe
       }
       const replacement = getReplacement(dependency, latest.version)
       lenses[index] = {
-        label: replacement
-          ? `Update ${dependency.key.value} to ${latest.version}`
-          : `${dependency.key.value}: latest ${latest.version}`,
+        label: replacement ? `Update ${dependency.key.value} to ${latest.version}` : `${dependency.key.value}: latest ${latest.version}`,
         rowIndex: dependency.rowIndex,
         ...(replacement && {
           action: JSON.stringify([dependency.key.offset, dependency.key.value, dependency.value.value, latest.version]),

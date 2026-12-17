@@ -22,8 +22,8 @@
     "prettier": "^3.9.6"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
-    "singleQuote": true,
-    "printWidth": 120
+    "singleQuote": true
   }
 }
