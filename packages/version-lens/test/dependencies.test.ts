@@ -21,7 +21,7 @@ test('finds registry dependencies by key or version offset', () => {
     expect(getDependencyAtOffset(uri, text, text.indexOf(token))?.registryName).toBe('library')
   }
   expect(getDependencyAtOffset(uri, text, text.indexOf('npm:'))?.registryName).toBe('@sample/real')
-  expect(getDependencies(uri, text).map(({ range, registryName }) => [registryName, range])).toEqual([
+  expect(getDependencies(uri, text).map(({ range, registryName }) => [registryName, range])).toStrictEqual([
     ['library', '^1.0.0'],
     ['@sample/real', 'next'],
     ['@sample/other', '~2.0.0'],
@@ -29,7 +29,7 @@ test('finds registry dependencies by key or version offset', () => {
 })
 
 test('ignores other files, non-registry entries and unrelated package properties', () => {
-  expect(getDependencies('file:///project/settings.json', text)).toEqual([])
+  expect(getDependencies('file:///project/settings.json', text)).toStrictEqual([])
   for (const token of ['project', 'file:..', 'workspace:', 'owner/', 'nested']) {
     expect(getDependencyAtOffset(uri, text, text.indexOf(token))).toBeUndefined()
   }
@@ -58,7 +58,7 @@ test('accepts JSONC with optional and peer dependencies, tags and unversioned al
 })
 
 test.each(['', '[]', '{}', '{"dependencies": {}}'])('finds no dependencies in %j', (manifest) => {
-  expect(getDependencies(uri, manifest)).toEqual([])
+  expect(getDependencies(uri, manifest)).toStrictEqual([])
 })
 
 test('includes the closing quote of a specifier but excludes the next offset', () => {

@@ -39,7 +39,7 @@ test('encodes scoped names and shares pending and cached requests until the succ
 
   const first = getLatestVersion('@sample/cached')
   expect(getLatestVersion('@sample/cached')).toBe(first)
-  await expect(first).resolves.toEqual({ description: 'a'.repeat(998), version: '2.0.0' })
+  await expect(first).resolves.toStrictEqual({ description: 'a'.repeat(998), version: '2.0.0' })
   expect(fetch).toHaveBeenCalledWith(
     'https://registry.npmjs.org/%40sample%2Fcached/latest',
     expect.objectContaining({ credentials: 'omit', redirect: 'error', signal: expect.any(AbortSignal) }),
@@ -49,7 +49,7 @@ test('encodes scoped names and shares pending and cached requests until the succ
   expect(getLatestVersion('@sample/cached')).toBe(first)
   expect(fetch).toHaveBeenCalledTimes(1)
   jest.mocked(Date.now).mockReturnValue(300_000)
-  await expect(getLatestVersion('@sample/cached')).resolves.toEqual({ description: '', version: '3.0.0' })
+  await expect(getLatestVersion('@sample/cached')).resolves.toStrictEqual({ description: '', version: '3.0.0' })
   expect(fetch).toHaveBeenCalledTimes(2)
 })
 
@@ -64,7 +64,7 @@ test('caches a failed lookup briefly before retrying', async () => {
   await expect(getLatestVersion('offline')).resolves.toBeUndefined()
   expect(fetch).toHaveBeenCalledTimes(1)
   jest.mocked(Date.now).mockReturnValue(15_000)
-  await expect(getLatestVersion('offline')).resolves.toEqual({ description: '', version: '2.0.0' })
+  await expect(getLatestVersion('offline')).resolves.toStrictEqual({ description: '', version: '2.0.0' })
   expect(fetch).toHaveBeenCalledTimes(2)
 })
 
@@ -99,7 +99,7 @@ test('serves a persisted entry younger than five minutes without a network reque
   entries.set(keyFor('persisted'), JSON.stringify({ description: 'x'.repeat(1200), fetchedAt: 0, version: '2.5.0' }))
   const fetch = jest.spyOn(globalThis, 'fetch')
 
-  await expect(getLatestVersion('persisted')).resolves.toEqual({ description: 'x'.repeat(1000), version: '2.5.0' })
+  await expect(getLatestVersion('persisted')).resolves.toStrictEqual({ description: 'x'.repeat(1000), version: '2.5.0' })
   expect(fetch).not.toHaveBeenCalled()
 })
 
@@ -110,10 +110,10 @@ test('refetches an expired persisted entry and overwrites it', async () => {
   const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ description: 'New', version: '2.0.0' }))
   jest.mocked(Date.now).mockReturnValue(300_000)
 
-  await expect(getLatestVersion('expired')).resolves.toEqual({ description: 'New', version: '2.0.0' })
+  await expect(getLatestVersion('expired')).resolves.toStrictEqual({ description: 'New', version: '2.0.0' })
   expect(fetch).toHaveBeenCalledTimes(1)
   const body = entries.get(keyFor('expired')) ?? ''
-  expect(JSON.parse(body)).toEqual({ description: 'New', fetchedAt: 300_000, version: '2.0.0' })
+  expect(JSON.parse(body)).toStrictEqual({ description: 'New', fetchedAt: 300_000, version: '2.0.0' })
 })
 
 test('falls back to a stale persisted entry when the refresh fails without persisting the failure', async () => {
@@ -124,21 +124,21 @@ test('falls back to a stale persisted entry when the refresh fails without persi
   const fetch = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'))
   jest.mocked(Date.now).mockReturnValue(300_000)
 
-  await expect(getLatestVersion('stale-offline')).resolves.toEqual({ description: 'Last known', version: '1.2.3' })
+  await expect(getLatestVersion('stale-offline')).resolves.toStrictEqual({ description: 'Last known', version: '1.2.3' })
   expect(entries.get(keyFor('stale-offline'))).toBe(stored)
 
   jest.mocked(Date.now).mockReturnValue(314_999)
-  await expect(getLatestVersion('stale-offline')).resolves.toEqual({ description: 'Last known', version: '1.2.3' })
+  await expect(getLatestVersion('stale-offline')).resolves.toStrictEqual({ description: 'Last known', version: '1.2.3' })
   expect(fetch).toHaveBeenCalledTimes(1)
   jest.mocked(Date.now).mockReturnValue(315_000)
-  await expect(getLatestVersion('stale-offline')).resolves.toEqual({ description: 'Last known', version: '1.2.3' })
+  await expect(getLatestVersion('stale-offline')).resolves.toStrictEqual({ description: 'Last known', version: '1.2.3' })
   expect(fetch).toHaveBeenCalledTimes(2)
 })
 
 test('keeps network behaviour when Cache Storage is missing', async () => {
   const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '4.0.0' }))
 
-  await expect(getLatestVersion('no-storage')).resolves.toEqual({ description: '', version: '4.0.0' })
+  await expect(getLatestVersion('no-storage')).resolves.toStrictEqual({ description: '', version: '4.0.0' })
   expect(fetch).toHaveBeenCalledTimes(1)
 })
 
@@ -150,7 +150,7 @@ test('keeps network behaviour when Cache Storage throws', async () => {
   })
   const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '5.0.0' }))
 
-  await expect(getLatestVersion('throwing-storage')).resolves.toEqual({ description: '', version: '5.0.0' })
+  await expect(getLatestVersion('throwing-storage')).resolves.toStrictEqual({ description: '', version: '5.0.0' })
   expect(fetch).toHaveBeenCalledTimes(1)
 })
 
@@ -165,7 +165,7 @@ test('returns the fetched value when writing to Cache Storage fails', async () =
   })
   jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '6.0.0' }))
 
-  await expect(getLatestVersion('write-fails')).resolves.toEqual({ description: '', version: '6.0.0' })
+  await expect(getLatestVersion('write-fails')).resolves.toStrictEqual({ description: '', version: '6.0.0' })
 })
 
 test.each([
@@ -182,6 +182,6 @@ test.each([
   entries.set(keyFor(`corrupt-${label}`), body)
   const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ version: '7.0.0' }))
 
-  await expect(getLatestVersion(`corrupt-${label}`)).resolves.toEqual({ description: '', version: '7.0.0' })
+  await expect(getLatestVersion(`corrupt-${label}`)).resolves.toStrictEqual({ description: '', version: '7.0.0' })
   expect(fetch).toHaveBeenCalledTimes(1)
 })

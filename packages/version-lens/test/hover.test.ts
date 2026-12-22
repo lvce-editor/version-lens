@@ -18,7 +18,7 @@ afterEach(() => {
 
 test('shows the declared alias, latest version and description as plaintext', async () => {
   getLatestVersion.mockResolvedValue({ description: 'A library', version: '2.0.0' })
-  await expect(provideHover(document, text.indexOf('npm:'))).resolves.toEqual({
+  await expect(provideHover(document, text.indexOf('npm:'))).resolves.toStrictEqual({
     documentation: '@sample/real · Declared: npm:@sample/real@^1.0.0 · Latest: 2.0.0 · A library',
     documentationFormat: 'plaintext',
   })
@@ -26,7 +26,7 @@ test('shows the declared alias, latest version and description as plaintext', as
 
 test('shows an unavailable version if the registry lookup fails', async () => {
   getLatestVersion.mockResolvedValue(undefined)
-  await expect(provideHover(document, text.indexOf('missing'))).resolves.toEqual({
+  await expect(provideHover(document, text.indexOf('missing'))).resolves.toStrictEqual({
     documentation: 'missing · Declared: 1.0.0 · Latest: unavailable',
     documentationFormat: 'plaintext',
   })
@@ -34,7 +34,7 @@ test('shows an unavailable version if the registry lookup fails', async () => {
 
 test('omits an empty description', async () => {
   getLatestVersion.mockResolvedValue({ description: '', version: '1.1.0' })
-  await expect(provideHover(document, text.indexOf('plain'))).resolves.toEqual({
+  await expect(provideHover(document, text.indexOf('plain'))).resolves.toStrictEqual({
     documentation: 'plain · Declared: 1.0.0 · Latest: 1.1.0',
     documentationFormat: 'plaintext',
   })

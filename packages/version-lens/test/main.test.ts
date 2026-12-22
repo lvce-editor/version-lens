@@ -27,8 +27,8 @@ test('registers the extension providers after activating the API', async () => {
 
   expect(activate).toHaveBeenCalledTimes(1)
   expect(registerHoverProvider).toHaveBeenCalledTimes(1)
-  expect(registerHoverProvider.mock.calls).toEqual([[{ id: 'versionLens.npmHover', languageId: 'json', provideHover }]])
-  expect(registerCommand.mock.calls).toEqual([
+  expect(registerHoverProvider.mock.calls).toStrictEqual([[{ id: 'versionLens.npmHover', languageId: 'json', provideHover }]])
+  expect(registerCommand.mock.calls).toStrictEqual([
     [{ execute: provideCodeLenses, id: 'versionLens.provideCodeLenses' }],
     [{ execute: resolveCodeLens, id: 'versionLens.resolveCodeLens' }],
   ])

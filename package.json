@@ -16,7 +16,7 @@
     "type-check": "npm run type-check --workspaces --if-present"
   },
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^19.4.0",
+    "@lvce-editor/eslint-config": "^20.0.1",
     "eslint": "10.14.0",
     "knip": "^6.44.1",
     "prettier": "^3.9.6"
