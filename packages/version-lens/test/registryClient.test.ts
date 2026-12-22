@@ -16,9 +16,9 @@ test('retries a failed launch and shares the worker across concurrent lookups', 
   const { getLatestVersion } = await import('../src/parts/RegistryClient/RegistryClient.ts')
 
   await expect(getLatestVersion('first')).resolves.toBeUndefined()
-  await expect(Promise.all([getLatestVersion('@sample/pkg'), getLatestVersion('missing')])).resolves.toEqual([latest, undefined])
-  expect(createRpc.mock.calls).toEqual([[{ id: 'builtin.version-lens.registry-worker' }], [{ id: 'builtin.version-lens.registry-worker' }]])
-  expect(invoke.mock.calls).toEqual([
+  await expect(Promise.all([getLatestVersion('@sample/pkg'), getLatestVersion('missing')])).resolves.toStrictEqual([latest, undefined])
+  expect(createRpc.mock.calls).toStrictEqual([[{ id: 'builtin.version-lens.registry-worker' }], [{ id: 'builtin.version-lens.registry-worker' }]])
+  expect(invoke.mock.calls).toStrictEqual([
     ['VersionLens.getLatestVersion', '@sample/pkg'],
     ['VersionLens.getLatestVersion', 'missing'],
   ])

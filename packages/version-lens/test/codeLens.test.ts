@@ -62,7 +62,7 @@ test.each([
   getLatestVersion.mockResolvedValue({ description: '', version: latest })
   const text = JSON.stringify({ dependencies: { [name]: specifier } })
 
-  await expect(provideCodeLenses({ text, uri })).resolves.toEqual([{ label: `${name}: latest ${latest}`, rowIndex: 0 }])
+  await expect(provideCodeLenses({ text, uri })).resolves.toStrictEqual([{ label: `${name}: latest ${latest}`, rowIndex: 0 }])
 })
 
 test('rejects actions that no longer describe a valid update', () => {
