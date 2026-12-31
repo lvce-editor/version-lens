@@ -11,7 +11,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Se
   await Main.openUri(file)
 
   const lenses = Locator('.EditorCodeLenses')
-  await expect(lenses).toHaveText('lens-preview: latest 3.0.0-beta.1')
+  await expect(lenses).toHaveText('    lens-preview: latest 3.0.0-beta.1')
   const action = Locator('.EditorCodeLensAction')
   await expect(action).toHaveCount(0)
   await Editor.shouldHaveText(content)

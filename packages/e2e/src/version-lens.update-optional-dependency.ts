@@ -16,6 +16,6 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Se
   await action.click()
   await Editor.shouldHaveText(JSON.stringify({ optionalDependencies: { 'lens-example': '^2.1.0' } }, null, 2))
   const lenses = Locator('.EditorCodeLenses')
-  await expect(lenses).toHaveText('lens-example: latest 2.1.0')
+  await expect(lenses).toHaveText('    lens-example: latest 2.1.0')
   await expect(action).toHaveCount(0)
 }

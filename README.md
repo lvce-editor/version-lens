@@ -6,6 +6,8 @@ Version Lens checks npm dependencies in `dependencies`, `devDependencies`, `opti
 
 Enable **Extension Code Lens** in Settings (`editor.extensionCodeLens`) to show version hints above dependency lines. Select an update button to edit the version in the open document. The edit can be undone and is saved with the document.
 
+The extension and its registry worker stop 30 seconds after the last `package.json` was closed, and start again when one is opened. Change the delay with `extensions.autoDisposeDelay` (in milliseconds).
+
 ## Development
 
 - `packages/version-lens` contains the extension manifest, source, and unit tests.

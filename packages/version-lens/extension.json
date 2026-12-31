@@ -6,6 +6,7 @@
   "repository": "https://github.com/lvce-editor/version-lens",
   "browser": "dist/main.js",
   "isolated": true,
+  "autoDispose": true,
   "contentSecurityPolicy": ["default-src 'none'", "script-src 'self'"],
   "rpc": [
     {

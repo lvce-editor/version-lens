@@ -11,7 +11,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   await Main.openUri(file)
 
   const lenses = Locator('.EditorCodeLenses')
-  await expect(lenses).toHaveText('Update lens-example to 2.1.0')
+  await expect(lenses).toHaveText('    Update lens-example to 2.1.0')
   await Command.execute('Editor.showHover', { columnIndex: 8, rowIndex: 2 })
   const hover = Locator('.EditorHover')
   await expect(hover).toContainText('lens-missing')

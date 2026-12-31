@@ -9,7 +9,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   await FileSystem.writeFile(`${directory}/package.json`, content)
   await Main.openUri(`${directory}/package.json`)
   const lenses = Locator('.EditorCodeLenses')
-  await expect(lenses).toHaveText('Update lens-example to 2.1.0')
+  await expect(lenses).toHaveText('    Update lens-example to 2.1.0')
 
   await Settings.update({ 'editor.extensionCodeLens': true, 'editor.hover': true })
   const otherDirectory = await FileSystem.getTmpDir()
