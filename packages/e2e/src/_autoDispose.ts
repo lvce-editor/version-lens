@@ -8,7 +8,7 @@ interface Worker {
   readonly name: string
 }
 
-const extensionWorkerName = 'builtin.version-lens'
+const extensionWorkerName = 'Version Lens'
 const registryWorkerName = 'Version Lens Registry Worker'
 
 export const lens = 'Update lens-example to 2.1.0'
@@ -32,7 +32,7 @@ export const getVersionLensWorkers = async ({ Command }: Api): Promise<readonly 
   await Command.execute('Viewlet.executeViewletCommand', component.uid, 'refresh')
   const { workers } = await Command.execute('ComponentState.getState', component.uid)
   return workers
-    .filter(({ name }: Worker) => name.endsWith(extensionWorkerName) || name === registryWorkerName)
+    .filter(({ name }: Worker) => name === extensionWorkerName || name === registryWorkerName)
     .map(({ id, name }: Worker) => `${name}#${id}`)
     .toSorted((left: string, right: string) => left.localeCompare(right))
 }
