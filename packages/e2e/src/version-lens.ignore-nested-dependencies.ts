@@ -19,5 +19,5 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Settings }
 
   const lenses = Locator('.EditorCodeLenses')
 
-  await expect(lenses).toHaveText('Update @sample/example to 4.0.0')
+  await expect(lenses).toHaveText('    Update @sample/example to 4.0.0')
 }

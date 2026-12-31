@@ -18,7 +18,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await action.click()
   await Editor.shouldHaveText(content.replace('^1.0.0', '^2.1.0'))
   const lenses = Locator('.EditorCodeLenses')
-  await expect(lenses).toHaveText('lens-example: latest 2.1.0')
+  await expect(lenses).toHaveText('    lens-example: latest 2.1.0')
 
   await Command.execute('Editor.undo')
   await Editor.shouldHaveText(content)

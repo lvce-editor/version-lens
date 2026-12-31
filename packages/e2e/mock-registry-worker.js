@@ -25,6 +25,11 @@ globalThis.fetch = async (input, options) => {
   if (url === 'https://registry.npmjs.org/lens-network-error/latest') {
     throw new TypeError('Mock registry network error')
   }
+  if (url.startsWith('https://registry.npmjs.org/lens-slow-')) {
+    // Long enough to close or reopen the document while the request is pending.
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    return Response.json({ version: '5.0.0' })
+  }
   const response = responses.get(url)
   return response ? Response.json(response) : new Response(null, { status: 404 })
 }
